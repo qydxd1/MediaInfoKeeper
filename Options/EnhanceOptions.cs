@@ -111,7 +111,16 @@ namespace MediaInfoKeeper.Options {
         [DisplayName("音乐直连客户端黑名单")]
         [Description("按客户端名称关键字匹配，命中的客户端不启用音乐 .strm 302 直连。支持逗号、分号或换行分隔。")]
         [VisibleCondition(nameof(EnableStrmAudioDirectRedirect), SimpleCondition.IsTrue)]
-        public string StrmAudioDirectRedirectClientBlacklist { get; set; } = "Emby Web";
+        public string StrmAudioDirectRedirectClientBlacklist { get; set; } = string.Empty;
+
+        [DisplayName("Live TV 直连")]
+        [Description("客户端直连直播源，无需 Emby 中转。使用 Emby Web 时，若浏览器拦截跨域请求，请安装跨域插件。")]
+        public bool EnableLiveTvDirectPlay { get; set; } = false;
+
+        [DisplayName("Live TV 直连客户端黑名单")]
+        [Description("匹配客户端名称的关键字，命中后由 Emby 处理直播。支持逗号、分号或换行分隔。")]
+        [VisibleCondition(nameof(EnableLiveTvDirectPlay), SimpleCondition.IsTrue)]
+        public string LiveTvDirectPlayClientBlacklist { get; set; } = string.Empty;
 
         [DisplayName("启用深度删除")]
         [Description("删除媒体时，尝试级联删除 STRM 或软链接目标文件及相关文件和空目录。")]
@@ -178,14 +187,6 @@ namespace MediaInfoKeeper.Options {
         [DisplayName("禁止自动合集")]
         [Description("阻止 Emby 自动创建 BoxSets 合集库，并在用户视图中过滤该入口。")]
         public bool NoBoxsetsAutoCreation { get; set; } = false;
-
-        [DisplayName("统一媒体库顺序")]
-        [Description("让所有用户的媒体库顺序跟随首个管理员的 OrderedViews 配置。")]
-        public bool EnforceLibraryOrder { get; set; } = false;
-
-        [DisplayName("优化新建媒体库默认设置")]
-        [Description("调整新建媒体库默认设置：TMDB 优先且独占启用，图片保存到媒体文件夹，字幕下载器默认关闭，章节自动生成默认关闭，语言地区默认中国中文。")]
-        public bool EnableLibrayProviderSettings { get; set; } = true;
 
         [DisplayName("自动合并多版本")]
         [Description("开启后自动合并相同电影/电视剧的多个版本，支持跨库操作。\n\n保存后会自动为所有电视剧库开启 Emby 的自动剧集分组。")]
@@ -279,7 +280,9 @@ namespace MediaInfoKeeper.Options {
                 nameof(StrmVideoDirectRedirectClientBlacklist),
                 nameof(EnableStrmAudioDirectRedirect),
                 nameof(StrmAudioDirectRedirectFollow302),
-                nameof(StrmAudioDirectRedirectClientBlacklist));
+                nameof(StrmAudioDirectRedirectClientBlacklist),
+                nameof(EnableLiveTvDirectPlay),
+                nameof(LiveTvDirectPlayClientBlacklist));
 
             AddGroup("深度删除", "",
                 nameof(EnableDeepDelete));
@@ -307,9 +310,7 @@ namespace MediaInfoKeeper.Options {
                 nameof(EnableSeriesTotalEpisodeCount),
                 nameof(EnablePlaybackMediaSourceName),
                 nameof(EnableIntroMarkerCards),
-                nameof(NoBoxsetsAutoCreation),
-                nameof(EnforceLibraryOrder),
-                nameof(EnableLibrayProviderSettings));
+                nameof(NoBoxsetsAutoCreation));
 
             AddGroup("日志", "",
                 nameof(EnableDetailedNetworkRequestLogging),
