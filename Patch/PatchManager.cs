@@ -142,14 +142,6 @@ namespace MediaInfoKeeper.Patch {
             });
 
             registrations.Add(new PatchRegistration {
-                Name = "FFProbeHasChanged",
-                Initialize = _ => FFProbeHasChanged.Initialize(logger, true),
-                Configure = options => FFProbeHasChanged.Configure(IsPluginEnabled(options)),
-                IsEnabled = options => IsPluginEnabled(options),
-                IsReady = () => FFProbeHasChanged.IsReady
-            });
-
-            registrations.Add(new PatchRegistration {
                 Name = "IsoProbeInput",
                 Initialize = _ => IsoProbeInput.Initialize(logger, true),
                 Configure = _ => IsoProbeInput.Configure(true),
@@ -189,15 +181,15 @@ namespace MediaInfoKeeper.Patch {
                 Name = "LibraryMonitorDelay",
                 Initialize = options => LibraryMonitorDelay.Initialize(
                     logger,
-                    IsPluginEnabled(options) && options.MainPage.FileChangeRefreshDelaySeconds >= 0,
-                    options.MainPage.FileChangeRefreshDelaySeconds),
+                    IsPluginEnabled(options) && options.Library.FileChangeRefreshDelaySeconds >= 0,
+                    options.Library.FileChangeRefreshDelaySeconds),
                 Configure = options => LibraryMonitorDelay.Configure(
-                    IsPluginEnabled(options) && options.MainPage.FileChangeRefreshDelaySeconds >= 0,
-                    options.MainPage.FileChangeRefreshDelaySeconds),
-                IsEnabled = options => IsPluginEnabled(options) && options.MainPage.FileChangeRefreshDelaySeconds >= 0,
+                    IsPluginEnabled(options) && options.Library.FileChangeRefreshDelaySeconds >= 0,
+                    options.Library.FileChangeRefreshDelaySeconds),
+                IsEnabled = options => IsPluginEnabled(options) && options.Library.FileChangeRefreshDelaySeconds >= 0,
                 IsReady = () => LibraryMonitorDelay.IsReady,
                 Notes = () => {
-                    var delaySeconds = Plugin.Instance?.Options?.MainPage?.FileChangeRefreshDelaySeconds ?? -1;
+                    var delaySeconds = Plugin.Instance?.Options?.Library?.FileChangeRefreshDelaySeconds ?? -1;
                     return delaySeconds >= 0 ? $"override LibraryMonitorDelaySeconds={delaySeconds}" : null;
                 }
             });
@@ -248,9 +240,12 @@ namespace MediaInfoKeeper.Patch {
 
             registrations.Add(new PatchRegistration {
                 Name = "TmdbPersonUpdate",
-                Initialize = _ => TmdbPersonUpdate.Initialize(logger, true),
-                Configure = _ => TmdbPersonUpdate.Configure(true),
-                IsEnabled = _ => true,
+                Initialize = options => TmdbPersonUpdate.Initialize(
+                    logger,
+                    IsPluginEnabled(options) && options.MetaData.EnableTmdbPersonUpdate),
+                Configure = options =>
+                    TmdbPersonUpdate.Configure(IsPluginEnabled(options) && options.MetaData.EnableTmdbPersonUpdate),
+                IsEnabled = options => IsPluginEnabled(options) && options.MetaData.EnableTmdbPersonUpdate,
                 IsReady = () => TmdbPersonUpdate.IsReady
             });
 
